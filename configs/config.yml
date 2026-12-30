@@ -1,0 +1,310 @@
+# ShardMarket Configuration
+# Full documentation & AI assistant guide: plugins/ShardMarket/AI_GUIDE.md
+
+storage:
+  # SQLITE (zero-setup WAL mode) or MYSQL
+  type: SQLITE
+  # Async write-behind batch flush interval for dirty Shard balances (30-60s recommended)
+  flush-interval-seconds: 45
+  mysql:
+    host: "127.0.0.1"
+    port: 3306
+    database: "shardmarket"
+    username: "root"
+    password: "change_me"
+    pool-size: 10
+    table-prefix: "sm_"
+
+economy:
+  # Global default currency mode: INTERNAL_SHARDS, VAULT, or CUSTOM_COMMAND
+  currency-mode: INTERNAL_SHARDS
+  starting-balance: 0
+  min-pay-amount: 1
+  # External currency settings when currency-mode is CUSTOM_COMMAND
+  # Works with CoinsEngine, PlayerPoints, TokenManager, or Skript currencies
+  custom-currency:
+    display-format: "<#38BDF8>%amount% Shards"
+    balance-placeholder: "%coinsengine_balance_raw_shards%"
+    deduct-command: "coins take %player% shards %amount%"
+    give-command: "coins give %player% shards %amount%"
+    route-shard-earnings-to-give-command: false
+  # Optional Vault bridge (/shards buy <amount>)
+  vault-exchange:
+    enabled: true
+    money-per-shard: 1000.0
+    max-purchase-per-command: 10000
+  # Physical tradeable Shard Vouchers (/shards withdraw <amount>)
+  vouchers:
+    enabled: true
+    material: "PRISMARINE_SHARD"
+    min-amount: 10
+    max-amount: 1000000
+
+multipliers:
+  # HIGHEST applies the highest matching rank multiplier; ADDITIVE stacks bonuses
+  stack-mode: HIGHEST
+  groups:
+    vip:
+      permission: "shardmarket.multiplier.vip"
+      multiplier: 1.25
+    mvp:
+      permission: "shardmarket.multiplier.mvp"
+      multiplier: 1.50
+    donut:
+      permission: "shardmarket.multiplier.donut"
+      multiplier: 2.00
+
+earning:
+  notify-actionbar: true
+  afk:
+    enabled: true
+    # AUTO checks built-in /bmadmin afkwand regions, WorldGuard regions (if installed), AND fallback-worlds!
+    # Options: AUTO, BUILTIN, WORLDGUARD, or WORLD
+    mode: AUTO
+    check-interval-seconds: 5
+    payout-interval-seconds: 60
+    shards-per-interval: 5
+    worldguard-regions:
+      - "afk"
+      - "afk_pit"
+    fallback-worlds:
+      - "world_afk"
+    # Bonus Shard multiplier the longer a player stays in the AFK Pit continuously
+    streak:
+      enabled: true
+      tiers:
+        tier1:
+          minutes: 30
+          multiplier: 1.15
+        tier2:
+          minutes: 60
+          multiplier: 1.30
+        tier3:
+          minutes: 120
+          multiplier: 1.50
+  mob-kills:
+    enabled: true
+    ignore-spawner-mobs: false
+    cooldown-ms: 250
+    default-hostile:
+      chance: 0.15
+      min-shards: 1
+      max-shards: 2
+    entities:
+      ENDERMAN:
+        chance: 0.25
+        min-shards: 1
+        max-shards: 3
+      WARDEN:
+        chance: 1.00
+        min-shards: 15
+        max-shards: 30
+  mining:
+    enabled: true
+    ignore-silk-touch: true
+    track-player-placed-blocks: true
+    blocks:
+      DIAMOND_ORE:
+        chance: 0.50
+        min-shards: 2
+        max-shards: 4
+      DEEPSLATE_DIAMOND_ORE:
+        chance: 0.50
+        min-shards: 2
+        max-shards: 4
+      EMERALD_ORE:
+        chance: 0.65
+        min-shards: 3
+        max-shards: 5
+  playtime:
+    enabled: true
+    interval-minutes: 15
+    shards-per-interval: 10
+
+boosters:
+  # BossBar on 1.9+ with automatic ActionBar fallback on 1.8.8
+  bossbar:
+    color: BLUE
+    style: SEGMENTED_10
+  queue-when-active: true
+  max-multiplier-cap: 5.0
+
+# Server-wide Community Shard Goal that auto-triggers a Global Shard Booster at 100%
+community-goal:
+  enabled: true
+  target-shards: 10000
+  reward-multiplier: 2.0
+  reward-duration-minutes: 30
+  announce-every-percent: 25
+
+blackmarket:
+  rotation-interval-minutes: 240
+  # Number of random items active at once (supports 1-10+ cleanly; change anytime via /bmadmin setslots <count>)
+  active-slots: 5
+  # Default max purchases per player per rotation (0 = unlimited; can be overridden per item or in /bmadmin editor)
+  default-max-per-player: 1
+  broadcast-on-rotate: true
+  # Random Flash Deal discount applied to 1 lucky slot per rotation (20%-50% OFF)
+  flash-deals:
+    enabled: true
+    chance: 1.0
+    min-discount-percent: 20
+    max-discount-percent: 50
+  # Optional Mystery Box slot (hidden item at discounted price, revealed to server on purchase)
+  mystery-slot:
+    enabled: true
+    chance: 0.50
+    discount-percent: 25
+  # Screen Title alert when the Black Market restocks (players can toggle with /shards alerts)
+  title-alerts:
+    enabled: true
+    title: "<#38BDF8>Black Market Restocked"
+    subtitle: "<#94A3B8>Type <#F8FAFC>/bm <#94A3B8>before items sell out"
+    fade-in-ms: 400
+    stay-ms: 2500
+    fade-out-ms: 600
+  # AUTO uses Paper native Dialog on 1.21.6+ and Chest GUI on 1.8.8-1.21.5
+  confirmation-mode: AUTO
+  gui:
+    title: "Black Market"
+    rows: 5
+    # Leave empty or use /bmadmin setslots <count> for automatic symmetrical layouts
+    # (5 items: [20,21,22,23,24] | 10 items: [11,12,13,14,15,29,30,31,32,33])
+    offer-slots:
+      - 20
+      - 21
+      - 22
+      - 23
+      - 24
+    border-pane: "GRAY_STAINED_GLASS_PANE"
+    filler-pane: "BLACK_STAINED_GLASS_PANE"
+  pedestals:
+    enabled: true
+    view-distance-blocks: 32
+    rotation-speed-degrees-per-tick: 4.5
+    hologram-offset-y: 1.95
+    item-scale: 0.50
+    # Automatically scales 3D block items (Shulker Boxes, Chests, Beacons, etc.) so they match flat items
+    block-scale-multiplier: 0.60
+    hologram-scale: 0.72
+  # Load a full 10-item gamemode pool anytime with: /bmadmin preset <lifesteal|survival|donutsmp|skyblock|factions>
+  # Or add any custom held item with: /bmadmin additem <id> <price> <stock> [currencyMode]
+  pool:
+    totem_of_undying:
+      weight: 35
+      max-stock: 3
+      currency-mode: INTERNAL_SHARDS
+      cost: 1800
+      extra-vault-cost: 0.0
+      give-serialized-item: true
+      item-base64: ""
+      fallback-item:
+        material: "TOTEM_OF_UNDYING"
+        amount: 1
+        name: "<#F59E0B>Totem of Undying"
+        lore:
+          - "<#94A3B8>A second chance when a fight gets close."
+        enchants: []
+      commands: []
+    enchanted_god_apple:
+      weight: 30
+      max-stock: 3
+      currency-mode: INTERNAL_SHARDS
+      cost: 2400
+      extra-vault-cost: 0.0
+      give-serialized-item: true
+      item-base64: ""
+      fallback-item:
+        material: "ENCHANTED_GOLDEN_APPLE"
+        amount: 2
+        name: "<#F59E0B>Enchanted Golden Apples"
+        lore:
+          - "<#94A3B8>Rare golden apples for tough fights."
+        enchants: []
+      commands: []
+    shulker_vault:
+      weight: 25
+      max-stock: 2
+      currency-mode: INTERNAL_SHARDS
+      cost: 2800
+      extra-vault-cost: 0.0
+      give-serialized-item: true
+      item-base64: ""
+      fallback-item:
+        material: "SHULKER_BOX"
+        amount: 1
+        name: "<#38BDF8>Shulker Box"
+        lore:
+          - "<#94A3B8>Portable extra storage for your loot."
+        enchants: []
+      commands: []
+    fortune_pickaxe:
+      weight: 22
+      max-stock: 2
+      currency-mode: INTERNAL_SHARDS
+      cost: 3800
+      extra-vault-cost: 0.0
+      give-serialized-item: true
+      item-base64: ""
+      fallback-item:
+        material: "DIAMOND_PICKAXE"
+        amount: 1
+        name: "<#38BDF8>Prospector Pickaxe"
+        lore:
+          - "<#94A3B8>Maximize every diamond and emerald vein."
+        enchants:
+          - "EFFICIENCY:5"
+          - "FORTUNE:3"
+          - "UNBREAKING:3"
+      commands: []
+    netherite_ingots:
+      weight: 25
+      max-stock: 2
+      currency-mode: INTERNAL_SHARDS
+      cost: 3000
+      extra-vault-cost: 0.0
+      give-serialized-item: true
+      item-base64: ""
+      fallback-item:
+        material: "NETHERITE_INGOT"
+        amount: 2
+        name: "<#38BDF8>Netherite Ingots"
+        lore:
+          - "<#94A3B8>Upgrade your diamond gear to netherite."
+        enchants: []
+      commands: []
+    # Example custom external currency item (CoinsEngine / PlayerPoints / Skript):
+    # token_crate:
+    #   weight: 15
+    #   max-stock: 3
+    #   currency-mode: CUSTOM_COMMAND
+    #   cost: 1000
+    #   custom-currency:
+    #     display-format: "<#38BDF8>%amount% Tokens"
+    #     balance-placeholder: "%coinsengine_balance_raw_tokens%"
+    #     deduct-command: "coins take %player% tokens %amount%"
+    #     give-command: "coins give %player% tokens %amount%"
+    #   give-serialized-item: true
+    #   item-base64: ""
+    #   fallback-item:
+    #     material: "CHEST"
+    #     name: "<#38BDF8><bold>Token Crate</bold>"
+    #     lore:
+    #       - "<#94A3B8>A rare crate bought with external tokens."
+    #   commands: []
+
+# Built-in async Discord Webhook alerts (no extra plugins needed)
+discord:
+  enabled: false
+  webhook-url: ""
+  server-name: "ShardMarket"
+  notify-on-rotation: true
+  notify-on-purchase: true
+  notify-on-booster: true
+  notify-on-sold-out: false
+
+# Lightweight async GitHub update checker (notifies console & admins when a newer version releases)
+update-checker:
+  enabled: true
+  github-repo: "moterla022-del/ShardMarket"
+  notify-admins-on-join: true
